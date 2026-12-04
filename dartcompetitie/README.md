@@ -43,7 +43,7 @@ Op een nginx-server: zet de database liever buiten de webroot (zie `config.php`)
 | 0-2 verlies | 0 |
 
 - Bonus snelle leg: leg gewonnen in max. 20 pijlen (= minder dan 21) → +1
-- Bonus finish: 100+ → 1, 110+ → 2, 130+ → 3, 150+ → 4, 170 → 5
+- Bonus finish: per 10 oplopend: 100-109 → 1, 110-119 → 2, 120-129 → 3, 130-139 → 4, 140-149 → 5, 150-159 → 6, 160-169 → 7, 170 → 8
 - Optioneel: bonuspunten per 180 (standaard 0)
 
 Punten worden altijd live berekend met de huidige instellingen.

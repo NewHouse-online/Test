@@ -138,20 +138,18 @@ export async function saveResult(f: FormData) {
 
   const p1: number = m!.player1_id, p2: number = m!.player2_id;
   const W = legsToWin(s);
-  const legs: { leg_no: number; winner: number; darts: number | null; finish: number | null }[] = [];
+  const legs: { leg_no: number; winner: number; quick: boolean; finish: number | null }[] = [];
   let w1 = 0, w2 = 0, finished = false;
   let error = '';
   for (let i = 1; i <= 2 * W - 1 && !error; i++) {
     const win = int(f, `winner_${i}`);
-    const darts = str(f, `darts_${i}`), finish = str(f, `finish_${i}`);
-    if (!win) { if (darts || finish) error = `Leg ${i}: kies wie de leg gewonnen heeft.`; continue; }
+    const quick = f.has(`quick_${i}`), finish = str(f, `finish_${i}`);
+    if (!win) { if (quick || finish) error = `Leg ${i}: kies wie de leg gewonnen heeft.`; continue; }
     if (win !== p1 && win !== p2) { error = `Leg ${i}: ongeldige winnaar.`; break; }
     if (finished) { error = `Leg ${i}: de wedstrijd was al beslist.`; break; }
-    const d = darts ? parseInt(darts, 10) : null;
     const fi = finish ? parseInt(finish, 10) : null;
-    if (d !== null && (d < 9 || d > 150)) { error = `Leg ${i}: aantal pijlen moet tussen 9 en 150 liggen.`; break; }
     if (fi !== null && !validFinish(fi)) { error = `Leg ${i}: ${fi} is geen geldige finish.`; break; }
-    legs.push({ leg_no: legs.length + 1, winner: win, darts: d, finish: fi });
+    legs.push({ leg_no: legs.length + 1, winner: win, quick, finish: fi });
     if (win === p1) w1++; else w2++;
     if (w1 >= W || w2 >= W) finished = true;
   }
@@ -163,8 +161,8 @@ export async function saveResult(f: FormData) {
   const status = finished ? 'gespeeld' : legs.length || action === 'start' || s180[p1] + s180[p2] > 0 ? 'bezig' : 'gepland';
   await query('DELETE FROM legs WHERE match_id = $1', [id]);
   if (legs.length) {
-    const v = valuesList(legs.map((l) => [id, l.leg_no, l.winner, l.darts, l.finish]));
-    await query(`INSERT INTO legs(match_id, leg_no, winner_id, darts, finish) VALUES ${v.sql}`, v.params);
+    const v = valuesList(legs.map((l) => [id, l.leg_no, l.winner, l.quick, l.finish]));
+    await query(`INSERT INTO legs(match_id, leg_no, winner_id, quick, finish) VALUES ${v.sql}`, v.params);
   }
   await query('DELETE FROM match_180s WHERE match_id = $1', [id]);
   const c180 = Object.entries(s180).filter(([, c]) => c > 0);
@@ -298,7 +296,7 @@ export async function settingsAction(f: FormData) {
         const xs = f.getAll(a).map(String), ys = f.getAll(b).map(String);
         return xs.map((x, i) => [x, ys[i] ?? ''] as const).filter(([x, y]) => x !== '' && y !== '').map(([x, y]) => [parseInt(x, 10), parseInt(y, 10)] as const).sort((p, q) => p[0] - q[0]);
       };
-      await saveSetting('short_leg_bonus', rows('sl_darts', 'sl_points').map(([max_darts, points]) => ({ max_darts, points })));
+      await saveSetting('short_leg_bonus', [{ max_darts: Math.max(9, int(f, 'sl_darts', 20)), points: int(f, 'sl_points', 1) }]);
       await saveSetting('finish_bonus', rows('fb_min', 'fb_points').map(([min, points]) => ({ min, points })));
       await saveSetting('points_per_180', int(f, 'points_per_180'));
       await saveSetting('high_finish_min', Math.max(2, int(f, 'high_finish_min', 100)));

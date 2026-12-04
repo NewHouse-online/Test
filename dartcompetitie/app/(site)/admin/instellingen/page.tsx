@@ -1,7 +1,7 @@
 import { requireAdmin } from '@/lib/auth';
 import { getSettings } from '@/lib/data';
 import { settingsAction } from '@/lib/actions';
-import { legsToWin, resultPointsTable } from '@/lib/scoring';
+import { legsToWin, resultPointsTable, shortLegRule } from '@/lib/scoring';
 
 export const metadata = { title: 'Instellingen' };
 
@@ -11,7 +11,7 @@ export default async function InstellingenPage() {
   const rpt = resultPointsTable(s);
   const Section = ({ name }: { name: string }) => <input type="hidden" name="section" value={name} />;
   const empty = (n: number) => Array.from({ length: n }, () => ({ a: '', b: '' }));
-  const slRows = [...s.short_leg_bonus.map((r) => ({ a: String(r.max_darts), b: String(r.points) })), ...empty(2)];
+  const sl = shortLegRule(s);
   const fbRows = [...s.finish_bonus.map((r) => ({ a: String(r.min), b: String(r.points) })), ...empty(3)];
 
   return (
@@ -32,11 +32,11 @@ export default async function InstellingenPage() {
           </div>
 
           <h3>Bonus snelle leg</h3>
-          <p className="muted small">Leg gewonnen in maximaal X pijlen → bonuspunten. Bij meerdere regels telt de hoogste bonus. (&quot;minder dan 21 pijlen&quot; = max. 20)</p>
-          <table className="tbl compact edit">
-            <thead><tr><th>Max. pijlen</th><th>Bonuspunten</th></tr></thead>
-            <tbody>{slRows.map((r, i) => <tr key={i}><td><input type="number" name="sl_darts" defaultValue={r.a} min={9} /></td><td><input type="number" name="sl_points" defaultValue={r.b} /></td></tr>)}</tbody>
-          </table>
+          <p className="muted small">Bij het invoeren van een uitslag zet je per leg een vinkje als de winnaar binnen dit aantal pijlen uitgooide. (&quot;minder dan 21 pijlen&quot; = max. 20)</p>
+          <div className="row2">
+            <label>Snelle leg = maximaal … pijlen<input type="number" name="sl_darts" defaultValue={sl.max_darts} min={9} /></label>
+            <label>Bonuspunten per snelle leg<input type="number" name="sl_points" defaultValue={sl.points} /></label>
+          </div>
 
           <h3>Bonus hoge finish</h3>
           <p className="muted small">Finish vanaf X → bonuspunten. De hoogste passende regel telt. Leeg laten = regel verwijderen.</p>

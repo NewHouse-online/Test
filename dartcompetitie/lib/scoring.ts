@@ -60,11 +60,13 @@ export function resultPointsTable(s: ScoreConfig): Record<string, number> {
   return t;
 }
 
-export function shortLegPoints(s: ScoreConfig, darts: number | null | undefined): number {
-  if (!darts) return 0;
-  let best = 0;
-  for (const r of s.short_leg_bonus) if (darts <= r.max_darts) best = Math.max(best, r.points);
-  return best;
+/** Grens voor een snelle leg (maximaal X pijlen) en de bonus ervoor. */
+export function shortLegRule(s: ScoreConfig): { max_darts: number; points: number } {
+  return s.short_leg_bonus[0] ?? { max_darts: 20, points: 1 };
+}
+
+export function shortLegPoints(s: ScoreConfig, quick: boolean | null | undefined): number {
+  return quick ? shortLegRule(s).points : 0;
 }
 
 export function finishPoints(s: ScoreConfig, finish: number | null | undefined): number {
@@ -78,7 +80,7 @@ export function validFinish(f: number): boolean {
   return f >= 2 && f <= 170 && ![159, 162, 163, 165, 166, 168, 169].includes(f);
 }
 
-export type Leg = { leg_no: number; winner: number; darts: number | null; finish: number | null };
+export type Leg = { leg_no: number; winner: number; quick: boolean; finish: number | null };
 export type PlayerPoints = { match: number; short: number; finish: number; s180: number; bonus: number; total: number };
 
 export function matchPoints(
@@ -91,7 +93,7 @@ export function matchPoints(
     let short = 0, fin = 0;
     for (const l of m.legs) {
       if (l.winner !== pid) continue;
-      short += shortLegPoints(s, l.darts);
+      short += shortLegPoints(s, l.quick);
       fin += finishPoints(s, l.finish);
     }
     const b180 = (m.s180[pid] ?? 0) * (s.points_per_180 || 0);

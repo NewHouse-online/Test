@@ -91,6 +91,7 @@ const SCHEMA = [
     darts INT,
     finish INT
   )`,
+  `ALTER TABLE legs ADD COLUMN IF NOT EXISTS quick BOOLEAN NOT NULL DEFAULT FALSE`,
   `CREATE INDEX IF NOT EXISTS legs_match_idx ON legs(match_id)`,
   `CREATE TABLE IF NOT EXISTS match_180s (
     match_id INT NOT NULL REFERENCES matches(id) ON DELETE CASCADE,

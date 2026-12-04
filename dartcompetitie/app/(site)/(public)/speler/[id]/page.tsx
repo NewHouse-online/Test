@@ -4,6 +4,7 @@ import { loadAll, computeStandings, Match } from '@/lib/data';
 import { shortDate, signed } from '@/lib/format';
 import { PlayerLink } from '@/components/views';
 import { CountUp } from '@/components/client';
+import { shortLegRule } from '@/lib/scoring';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const d = await loadAll();
@@ -17,12 +18,13 @@ export default async function SpelerPage({ params }: { params: Promise<{ id: str
   const s = computeStandings(d).find((x) => x.id === id);
   const p = d.playerMap.get(id)!;
   const hfMin = d.settings.high_finish_min;
+  const maxDarts = shortLegRule(d.settings).max_darts;
 
   type Mine = { m: Match; opp: number; own: number; ag: number };
   const mine: Mine[] = [];
   const opp = new Map<number, { id: number; played: number; won: number; lost: number; lf: number; la: number }>();
   const finishes: { v: number; date: string; opp: number }[] = [];
-  const fast: { v: number; date: string; opp: number }[] = [];
+  const fast: { date: string; opp: number }[] = [];
   for (const m of d.matches) {
     if ((m.player1_id !== id && m.player2_id !== id) || m.status !== 'gespeeld') continue;
     const isP1 = m.player1_id === id;
@@ -36,11 +38,11 @@ export default async function SpelerPage({ params }: { params: Promise<{ id: str
     for (const l of m.legs) {
       if (l.winner !== id) continue;
       if (l.finish && l.finish >= hfMin) finishes.push({ v: l.finish, date: m.date, opp: o });
-      if (l.darts) fast.push({ v: l.darts, date: m.date, opp: o });
+      if (l.quick) fast.push({ date: m.date, opp: o });
     }
   }
   finishes.sort((a, b) => b.v - a.v);
-  fast.sort((a, b) => a.v - b.v);
+  fast.reverse();
   const recent = [...mine].reverse();
   const opps = [...opp.values()].sort((a, b) => b.played - a.played || b.won - a.won);
   const pick = (key: 'won' | 'lost') => {
@@ -76,8 +78,8 @@ export default async function SpelerPage({ params }: { params: Promise<{ id: str
         <div className="kpi"><span>{s?.n180 ?? 0}</span><small>Keer 180</small></div>
         <div className="kpi"><span>{s?.hf ?? 0}</span><small>Finishes {hfMin}+</small></div>
         <div className="kpi"><span>{s?.highest_finish ?? '–'}</span><small>Hoogste finish</small></div>
-        <div className="kpi"><span>{s?.best_leg ?? '–'}</span><small>Beste leg (pijlen)</small></div>
-        <div className="kpi"><span>{s?.short_legs ?? 0}</span><small>Snelle legs</small></div>
+        <div className="kpi"><span>{s?.short_legs ?? 0}</span><small>Snelle legs (≤ {maxDarts} pijlen)</small></div>
+        <div className="kpi"><span>{winPct}%</span><small>Winstpercentage</small></div>
         <div className="kpi"><span>{avg}</span><small>Gem. punten/wedstrijd</small></div>
       </div>
 
@@ -132,10 +134,10 @@ export default async function SpelerPage({ params }: { params: Promise<{ id: str
         </section>
 
         <section className="card">
-          <h2>Snelste legs</h2>
-          {!fast.length ? <p className="muted">Nog geen legs met aantal pijlen geregistreerd.</p> : (
+          <h2>Snelle legs (≤ {maxDarts} pijlen)</h2>
+          {!fast.length ? <p className="muted">Nog geen snelle legs geregistreerd.</p> : (
             <ul className="chips">
-              {fast.slice(0, 10).map((f, i) => <li key={i}><strong>{f.v}</strong> pijlen <small>{shortDate(f.date)} tegen {d.pname(f.opp)}</small></li>)}
+              {fast.slice(0, 12).map((f, i) => <li key={i}><strong>⚡</strong> <small>{shortDate(f.date)} tegen {d.pname(f.opp)}</small></li>)}
             </ul>
           )}
           <h3 className="mt">Puntenopbouw</h3>

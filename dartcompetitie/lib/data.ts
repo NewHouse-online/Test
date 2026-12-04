@@ -2,7 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import bcrypt from 'bcryptjs';
 import { query } from './db';
-import { DEFAULT_SETTINGS, Settings, Leg, PlayerPoints, matchPoints, shortLegPoints } from './scoring';
+import { DEFAULT_SETTINGS, Settings, Leg, PlayerPoints, matchPoints, shortLegRule } from './scoring';
 
 /* ---------------- Instellingen ---------------- */
 
@@ -43,7 +43,7 @@ export type Stats = {
   id: number; name: string; active: boolean;
   played: number; won: number; lost: number; legs_for: number; legs_against: number; saldo: number;
   start_points: number; match_points: number; bonus: number; bonus_short: number; bonus_finish: number; bonus_180: number;
-  n180: number; hf: number; short_legs: number; best_leg: number | null; highest_finish: number | null;
+  n180: number; hf: number; short_legs: number; highest_finish: number | null;
   written: number; evenings: number; results: Record<string, number>; total: number; rank: number;
 };
 
@@ -69,7 +69,12 @@ export const loadAll = cache(async () => {
       legs: [], s180: { [m.player1_id]: 0, [m.player2_id]: 0 }, points: {},
     });
   }
-  for (const l of legRows) matches.get(l.match_id)?.legs.push({ leg_no: l.leg_no, winner: l.winner_id, darts: l.darts ?? null, finish: l.finish ?? null });
+  const maxDarts = shortLegRule(settings).max_darts;
+  for (const l of legRows) {
+    // 'darts' is een oud veld; een snelle leg wordt nu met een vinkje vastgelegd
+    const quick = Boolean(l.quick) || (l.darts !== null && l.darts !== undefined && l.darts <= maxDarts);
+    matches.get(l.match_id)?.legs.push({ leg_no: l.leg_no, winner: l.winner_id, quick, finish: l.finish ?? null });
+  }
   for (const r of r180) { const m = matches.get(r.match_id); if (m) m.s180[r.player_id] = r.count; }
   for (const m of matches.values()) m.points = matchPoints(settings, m);
 
@@ -97,7 +102,7 @@ export function computeStandings(d: AllData): Stats[] {
       played: p.start_played, won: p.start_won, lost: p.start_lost,
       legs_for: p.start_legs_for, legs_against: p.start_legs_against, saldo: 0,
       start_points: p.start_points, match_points: 0, bonus: 0, bonus_short: 0, bonus_finish: 0, bonus_180: 0,
-      n180: p.start_180, hf: p.start_hf, short_legs: 0, best_leg: null, highest_finish: null,
+      n180: p.start_180, hf: p.start_hf, short_legs: 0, highest_finish: null,
       written: 0, evenings: 0, results: {}, total: p.start_points, rank: 0,
     });
   }
@@ -122,10 +127,7 @@ export function computeStandings(d: AllData): Stats[] {
         if (l.winner !== pid) continue;
         if (l.finish && l.finish >= s.high_finish_min) st.hf++;
         if (l.finish && (st.highest_finish === null || l.finish > st.highest_finish)) st.highest_finish = l.finish;
-        if (l.darts) {
-          if (shortLegPoints(s, l.darts) > 0) st.short_legs++;
-          if (st.best_leg === null || l.darts < st.best_leg) st.best_leg = l.darts;
-        }
+        if (l.quick) st.short_legs++;
       }
     }
   }

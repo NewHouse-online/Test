@@ -362,3 +362,10 @@ details.card, .card.narrow { border-top-width: 4px; }
 #live.refreshed .livedot::before, #live.refreshed .match-bezig .score { animation: pulse 1.2s infinite !important; }
 .flash-err { background: var(--red-l); color: #8e0a10; border-color: #f3c2c4; }
 .flash-warn { background: var(--amber-l); color: #7a5a10; border-color: #f0dfaa; }
+/* snelle leg vinkje */
+.leg { grid-template-columns: 60px 1fr auto 110px; }
+label.quick { flex-direction: row; align-items: center; gap: 8px; align-self: center; cursor: pointer; padding: 9px 12px; border: 1px solid #cfd5cf; border-radius: 8px; font-weight: 600; white-space: nowrap; user-select: none; transition: all .15s; }
+label.quick.on { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 4px 12px rgba(209,16,26,.3); }
+label.quick:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+label.quick input { accent-color: #fff; }
+@media (max-width: 640px) { .leg { grid-template-columns: 1fr 1fr; } }

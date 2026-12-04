@@ -1,17 +1,18 @@
 'use client';
 import { useState } from 'react';
 import { saveResult } from '@/lib/actions';
-import { ScoreConfig, Leg, legsToWin, matchPoints, shortLegPoints, finishPoints } from '@/lib/scoring';
+import { ScoreConfig, Leg, legsToWin, matchPoints, shortLegPoints, shortLegRule, finishPoints } from '@/lib/scoring';
 
 type M = { id: number; p1: number; p2: number; n1: string; n2: string; status: string; round: number; board: number; writer: number | null; legs: Leg[]; s180: Record<number, number> };
-type Row = { winner: number; darts: string; finish: string };
+type Row = { winner: number; quick: boolean; finish: string };
 
 export function ResultForm({ match: m, writers, score }: { match: M; writers: { id: number; name: string }[]; score: ScoreConfig }) {
   const W = legsToWin(score);
+  const maxDarts = shortLegRule(score).max_darts;
   const max = 2 * W - 1;
   const [rows, setRows] = useState<Row[]>(() => Array.from({ length: max }, (_, i) => {
     const l = m.legs.find((x) => x.leg_no === i + 1);
-    return { winner: l?.winner ?? 0, darts: l?.darts ? String(l.darts) : '', finish: l?.finish ? String(l.finish) : '' };
+    return { winner: l?.winner ?? 0, quick: l?.quick ?? false, finish: l?.finish ? String(l.finish) : '' };
   }));
   const [s180, setS180] = useState<Record<number, string>>({ [m.p1]: String(m.s180[m.p1] ?? 0), [m.p2]: String(m.s180[m.p2] ?? 0) });
   const set = (i: number, patch: Partial<Row>) => setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));
@@ -22,7 +23,7 @@ export function ResultForm({ match: m, writers, score }: { match: M; writers: { 
   const legs: Leg[] = [];
   rows.forEach((r, i) => {
     if (!r.winner || decidedAt >= 0) return;
-    legs.push({ leg_no: legs.length + 1, winner: r.winner, darts: parseInt(r.darts, 10) || null, finish: parseInt(r.finish, 10) || null });
+    legs.push({ leg_no: legs.length + 1, winner: r.winner, quick: r.quick, finish: parseInt(r.finish, 10) || null });
     if (r.winner === m.p1) w1++; else w2++;
     if (w1 >= W || w2 >= W) decidedAt = i;
   });
@@ -36,7 +37,7 @@ export function ResultForm({ match: m, writers, score }: { match: M; writers: { 
       <input type="hidden" name="id" value={m.id} />
       <div className="legs">
         {rows.map((r, i) => {
-          const sb = r.winner ? shortLegPoints(score, parseInt(r.darts, 10)) : 0;
+          const sb = r.winner ? shortLegPoints(score, r.quick) : 0;
           const fb = r.winner ? finishPoints(score, parseInt(r.finish, 10)) : 0;
           const disabled = decided && i > decidedAt && !r.winner;
           return (
@@ -45,12 +46,15 @@ export function ResultForm({ match: m, writers, score }: { match: M; writers: { 
               <div className="seg">
                 {[m.p1, m.p2, 0].map((p) => (
                   <label key={p} className={p === 0 ? 'seg-none' : ''}>
-                    <input type="radio" name={`winner_${i + 1}`} value={p} checked={r.winner === p} onChange={() => set(i, { winner: p })} />
+                    <input type="radio" name={`winner_${i + 1}`} value={p} checked={r.winner === p} onChange={() => set(i, p ? { winner: p } : { winner: 0, quick: false })} />
                     <span>{p ? names[p] : '–'}</span>
                   </label>
                 ))}
               </div>
-              <label className="small-field">Pijlen<input type="number" name={`darts_${i + 1}`} min={9} max={150} inputMode="numeric" placeholder="bv. 18" value={r.darts} onChange={(e) => set(i, { darts: e.target.value })} /></label>
+              <label className={`quick${r.quick ? ' on' : ''}`} title={`Leg uitgegooid in ${maxDarts} pijlen of minder`}>
+                <input type="checkbox" name={`quick_${i + 1}`} checked={r.quick} disabled={!r.winner} onChange={(e) => set(i, { quick: e.target.checked })} />
+                <span>⚡ ≤ {maxDarts} pijlen</span>
+              </label>
               <label className="small-field">Finish<input type="number" name={`finish_${i + 1}`} min={2} max={170} inputMode="numeric" placeholder="bv. 121" value={r.finish} onChange={(e) => set(i, { finish: e.target.value })} /></label>
               {(sb > 0 || fb > 0) && <span className="leg-bonus">🎯 {names[r.winner]}: {[sb && `+${sb} snelle leg`, fb && `+${fb} finish`].filter(Boolean).join(', ')}</span>}
             </div>
@@ -80,7 +84,7 @@ export function ResultForm({ match: m, writers, score }: { match: M; writers: { 
         {m.status === 'gepland' && <button className="btn" name="action" value="start">▶ Markeer als bezig</button>}
         {m.status !== 'gepland' && <button className="btn btn-danger" name="action" value="reset" onClick={(e) => { if (!confirm('Uitslag van deze wedstrijd wissen?')) e.preventDefault(); }}>Uitslag wissen</button>}
       </div>
-      <p className="muted small">Pijlen en finish zijn optioneel en gaan over de winnaar van de leg. Pijlen invullen = bonus bij een snelle leg; finish invullen = bonus bij een hoge finish.</p>
+      <p className="muted small">Vinkje ⚡ = de winnaar gooide de leg uit in {maxDarts} pijlen of minder (bonus). Finish alleen invullen bij een hoge finish. Beide gaan over de winnaar van de leg.</p>
     </form>
   );
 }

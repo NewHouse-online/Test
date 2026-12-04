@@ -40,7 +40,8 @@ Elke push naar de gekoppelde branch zet Vercel automatisch online.
    mogelijk herhaling over het seizoen. Per wedstrijd wordt een schrijver geloot die die ronde niet speelt;
    schrijfbeurten worden eerlijk verdeeld.
 3. Aantal borden aanpassen kan altijd: de nog niet gespeelde wedstrijden worden opnieuw ingepland.
-4. Klik op een wedstrijd om per leg de winnaar, het aantal pijlen en de finish in te vullen (+ 180's).
+4. Klik op een wedstrijd om per leg de winnaar te kiezen, een vinkje ⚡ te zetten bij een snelle leg
+   (max. 20 pijlen) en eventueel een hoge finish in te vullen (+ 180's).
    Een tussenstand opslaan maakt de wedstrijd "live" op de openbare pagina en de TV.
 
 ## TV-scherm (narrowcasting)

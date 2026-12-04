@@ -23,6 +23,23 @@ Vereisten: PHP 8.1+ met `pdo_sqlite`, `zip` en `simplexml` (standaard bij vrijwe
 De database is één bestand (`data/competitie.sqlite`); de map `data/` is via `.htaccess` afgeschermd.
 Op een nginx-server: zet de database liever buiten de webroot (zie `config.php`).
 
+## Automatisch online zetten (GitHub → mijndomein.nl)
+
+De workflow `.github/workflows/deploy-dartcompetitie.yml` zet de map `dartcompetitie/` via FTP op de hosting
+zodra er iets op `main` verandert (of handmatig via Actions → "Run workflow").
+De database (`data/*.sqlite`) wordt nooit overschreven.
+
+Eenmalig instellen in GitHub: Settings → Secrets and variables → Actions → New repository secret:
+
+| Secret | Voorbeeld |
+|---|---|
+| `FTP_SERVER` | ftp-server uit het mijndomein-controlepaneel |
+| `FTP_USERNAME` | FTP-gebruikersnaam |
+| `FTP_PASSWORD` | FTP-wachtwoord |
+| `FTP_SERVER_DIR` | doelmap, eindigend op `/`, bv. `/public_html/competitie/` |
+
+Werkt FTPS niet bij de hoster, zet in de workflow `protocol: ftp`.
+
 ## Werkwijze op een vrijdag
 
 1. **Speeldagen** → datum (standaard vandaag), aantal borden, aanwezige spelers aanvinken → **Loten!**

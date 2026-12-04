@@ -1,0 +1,36 @@
+name: Dartcompetitie online zetten (FTP)
+
+on:
+  push:
+    branches: [main]
+    paths: ['dartcompetitie/**', '.github/workflows/deploy-dartcompetitie.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-dartcompetitie
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP-bestanden controleren
+        run: find dartcompetitie -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Uploaden via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./dartcompetitie/
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          # De database met alle uitslagen staat alleen op de server: nooit overschrijven of verwijderen
+          exclude: |
+            **/.git*
+            **/.git*/**
+            data/*.sqlite
+            data/*.sqlite-*

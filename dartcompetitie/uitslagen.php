@@ -11,6 +11,7 @@ foreach ($evenings as $e) if ((int)$e['id'] === $id) $current = $e;
 
 page_header('Uitslagen', false, 'uitslagen');
 ?>
+<div class="pagehead"><h1>Uitslagen</h1><p>Alle speeldagen van de <?= h(setting('competition_name')) ?></p></div>
 <div class="grid grid-side">
   <aside class="card">
     <h2>Speeldagen</h2>

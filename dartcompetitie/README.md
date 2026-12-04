@@ -33,6 +33,17 @@ Op een nginx-server: zet de database liever buiten de webroot (zie `config.php`)
 4. Klik op een wedstrijd om per leg de winnaar, het aantal pijlen en de finish in te vullen (+ 180's).
    Een tussenstand opslaan maakt de wedstrijd "live" op de openbare pagina.
 
+## TV-scherm (narrowcasting)
+
+Open `tv.php` op de TV in de kantine (klik één keer voor volledig scherm). Twee schermen:
+
+- **Wedstrijden**: nu bezig (of de ronde die aan de beurt is), straks per ronde/bord en gespeelde uitslagen met punten
+- **Stand**: live stand met de punten van vandaag
+
+Bij Instellingen → TV-scherm kies je *afwisselen* (met aantal seconden per scherm) of één vast scherm.
+Per TV overschrijven kan met `tv.php?scherm=stand` of `tv.php?scherm=wedstrijden`.
+Gegevens verversen elke 10 seconden; wijzigingen in de instellingen worden automatisch overgenomen.
+
 ## Puntentelling (alles aan te passen bij Instellingen)
 
 | Uitslag | Punten |

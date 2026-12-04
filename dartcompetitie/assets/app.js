@@ -7,9 +7,38 @@
       if (document.hidden) return;
       fetch(location.pathname + '?partial=1', { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.text() : null; })
-        .then(function (html) { if (html) live.innerHTML = html; })
+        .then(function (html) {
+          if (!html) return;
+          var before = {};
+          live.querySelectorAll('tr[data-id]').forEach(function (tr) { before[tr.dataset.id] = tr.dataset.total; });
+          live.classList.add('refreshed');
+          live.innerHTML = html;
+          live.querySelectorAll('tr[data-id]').forEach(function (tr) {
+            if (before[tr.dataset.id] !== undefined && before[tr.dataset.id] !== tr.dataset.total) tr.classList.add('flashrow');
+          });
+        })
         .catch(function () {});
     }, secs * 1000);
+  }
+
+  // ---- Getallen optellen bij laden (podium & kpi's) ----
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('[data-count]').forEach(function (el) {
+      var target = parseInt(el.getAttribute('data-count'), 10);
+      var small = el.querySelector('small');
+      if (!target) return;
+      var t0 = null, dur = 1100;
+      var step = function (ts) {
+        if (!t0) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur);
+        var v = Math.round(target * (1 - Math.pow(1 - p, 3)));
+        el.firstChild.nodeValue = v;
+        if (p < 1) requestAnimationFrame(step);
+      };
+      el.firstChild.nodeValue = '0';
+      requestAnimationFrame(step);
+      void small;
+    });
   }
 
   // ---- Spelers aanvinken bij nieuwe speeldag ----

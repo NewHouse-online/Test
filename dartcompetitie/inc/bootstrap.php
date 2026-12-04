@@ -119,6 +119,9 @@ function setting_defaults(): array
         'default_boards' => 2,
         'refresh_seconds' => 30,
         'public_show_today' => 1,
+        'tv_mode' => 'wissel',
+        'tv_seconds' => 20,
+        'tv_results' => 8,
         'admin_password_hash' => '',
     ];
 }

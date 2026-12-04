@@ -8,6 +8,7 @@ $showToday = $today && setting('public_show_today') && evening_matches((int)$tod
 function live_block($today, $showToday): void
 {
     ?>
+    <?php render_podium(); ?>
     <div class="grid <?= $showToday ? 'grid-2' : '' ?>">
       <section class="card">
         <div class="card-head">
@@ -38,6 +39,10 @@ if (isset($_GET['partial'])) {
 
 page_header('Stand', false, 'stand');
 ?>
+<div class="pagehead">
+  <h1>Stand</h1>
+  <p><?= h(setting('competition_name')) ?> · live bijgewerkt</p>
+</div>
 <div id="live" data-refresh="<?= max(5, (int)setting('refresh_seconds')) ?>">
   <?php live_block($today, $showToday); ?>
 </div>

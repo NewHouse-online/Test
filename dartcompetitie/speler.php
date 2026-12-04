@@ -67,7 +67,7 @@ page_header($s['name']);
     <h1><?= h($s['name']) ?></h1>
     <p class="muted"><?= $s['played'] ?> wedstrijden · <?= $s['won'] ?> gewonnen · <?= $s['lost'] ?> verloren · <?= $winPct ?>% winst</p>
   </div>
-  <div class="hero-total"><span><?= $s['total'] ?></span><small>punten</small></div>
+  <div class="hero-total"><span data-count="<?= $s['total'] ?>"><?= $s['total'] ?></span><small>punten</small></div>
 </section>
 
 <div class="kpis">

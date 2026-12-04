@@ -117,7 +117,7 @@ function render_standings(bool $links = true): void
     $hfMin = (int)setting('high_finish_min');
     ?>
     <div class="tbl-wrap">
-    <table class="tbl standings">
+    <table class="tbl standings anim-rows">
       <thead><tr>
         <th class="n">#</th><th>Speler</th>
         <th class="n">Gesp.</th><th class="n">W</th><th class="n">V</th>
@@ -127,7 +127,7 @@ function render_standings(bool $links = true): void
       </tr></thead>
       <tbody>
       <?php foreach ($rows as $s): ?>
-        <tr class="<?= $s['rank'] <= 3 ? 'top' . $s['rank'] : '' ?>">
+        <tr class="<?= $s['rank'] <= 3 ? 'top' . $s['rank'] : '' ?>" data-id="<?= $s['id'] ?>" data-total="<?= $s['total'] ?>" style="animation-delay: <?= min(1.2, $s['rank'] * 0.04) ?>s">
           <td class="n rank"><?= $s['rank'] ?></td>
           <td class="name"><?= $links ? '<a href="' . BASE . 'speler.php?id=' . $s['id'] . '">' . h($s['name']) . '</a>' : h($s['name']) ?></td>
           <td class="n"><?= $s['played'] ?></td>
@@ -145,4 +145,21 @@ function render_standings(bool $links = true): void
     </table>
     </div>
     <?php
+}
+
+function render_podium(): void
+{
+    $rows = array_slice(array_values(standings()), 0, 3);
+    if (count($rows) < 3 || $rows[0]['total'] === 0) return;
+    echo '<div class="podium">';
+    foreach ([1, 0, 2] as $i) {
+        $s = $rows[$i];
+        $pos = $i + 1;
+        echo '<a class="pod pod-' . $pos . '" href="' . BASE . 'speler.php?id=' . $s['id'] . '">';
+        echo '<span class="pod-medal">' . $s['rank'] . '</span>';
+        echo '<span class="pod-name">' . h($s['name']) . '</span>';
+        echo '<span class="pod-pts" data-count="' . $s['total'] . '">' . $s['total'] . '<small>pnt</small></span>';
+        echo '</a>';
+    }
+    echo '</div>';
 }

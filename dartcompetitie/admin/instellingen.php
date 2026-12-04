@@ -16,6 +16,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             save_setting('default_boards', max(1, (int)$_POST['default_boards']));
             save_setting('use_writers', isset($_POST['use_writers']) ? 1 : 0);
             flash('Instellingen opgeslagen.');
+        } elseif ($section === 'tv') {
+            $mode = (string)($_POST['tv_mode'] ?? 'wissel');
+            save_setting('tv_mode', in_array($mode, ['wissel', 'wedstrijden', 'stand'], true) ? $mode : 'wissel');
+            save_setting('tv_seconds', max(5, min(600, (int)$_POST['tv_seconds'])));
+            save_setting('tv_results', max(0, min(30, (int)$_POST['tv_results'])));
+            flash('TV-instellingen opgeslagen. Het TV-scherm neemt ze binnen enkele seconden over.');
         } elseif ($section === 'points') {
             $W = max(1, min(10, (int)$_POST['legs_to_win']));
             $rp = [];
@@ -128,6 +134,27 @@ page_header('Instellingen', true, 'inst');
         <label class="check"><input type="checkbox" name="public_show_today" <?= $s['public_show_today'] ? 'checked' : '' ?>> Schema en live scores van vandaag tonen op de openbare pagina</label>
         <label>Openbare pagina ververst elke (seconden)<input type="number" name="refresh_seconds" min="5" value="<?= (int)$s['refresh_seconds'] ?>" class="w-sm"></label>
         <button class="btn btn-primary">Opslaan</button>
+      </form>
+    </section>
+
+    <section class="card" id="tv">
+      <h2>TV-scherm (narrowcasting)</h2>
+      <p class="small">Open deze pagina op de TV in de kantine: <a href="../tv.php" target="_blank"><strong>tv.php</strong> ↗</a> (klik op het scherm voor volledig scherm).</p>
+      <form method="post" class="form">
+        <?= csrf_field() ?><input type="hidden" name="section" value="tv">
+        <label>Wat tonen?
+          <select name="tv_mode">
+            <option value="wissel" <?= $s['tv_mode'] === 'wissel' ? 'selected' : '' ?>>Afwisselen: wedstrijden en stand om en om</option>
+            <option value="wedstrijden" <?= $s['tv_mode'] === 'wedstrijden' ? 'selected' : '' ?>>Vast: wedstrijden (bezig, straks, gespeeld)</option>
+            <option value="stand" <?= $s['tv_mode'] === 'stand' ? 'selected' : '' ?>>Vast: stand</option>
+          </select>
+        </label>
+        <div class="row2">
+          <label>Seconden per scherm (bij afwisselen)<input type="number" name="tv_seconds" min="5" max="600" value="<?= (int)$s['tv_seconds'] ?>"></label>
+          <label>Aantal gespeelde uitslagen tonen<input type="number" name="tv_results" min="0" max="30" value="<?= (int)$s['tv_results'] ?>"></label>
+        </div>
+        <button class="btn btn-primary">Opslaan</button>
+        <p class="muted small">Tip: met <code>tv.php?scherm=stand</code> of <code>tv.php?scherm=wedstrijden</code> zet je één TV vast op een scherm, los van deze instelling.</p>
       </form>
     </section>
 

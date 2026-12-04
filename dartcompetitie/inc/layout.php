@@ -12,7 +12,10 @@ function page_header(string $title, bool $admin = false, string $active = ''): v
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= h($title) ?> · <?= h($club) ?></title>
-<link rel="stylesheet" href="<?= BASE ?>assets/style.css?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="<?= BASE ?>assets/style.css?v=5">
+<meta name="theme-color" content="#d1101a">
 </head>
 <body class="<?= $admin ? 'is-admin' : 'is-public' ?>">
 <header class="topbar">
@@ -28,6 +31,7 @@ function page_header(string $title, bool $admin = false, string $active = ''): v
       <a href="<?= BASE ?>admin/excel.php" class="<?= $active === 'excel' ? 'on' : '' ?>">Excel</a>
       <a href="<?= BASE ?>admin/instellingen.php" class="<?= $active === 'inst' ? 'on' : '' ?>">Instellingen</a>
       <a href="<?= BASE ?>" target="_blank">Openbare stand ↗</a>
+      <a href="<?= BASE ?>tv.php" target="_blank">TV ↗</a>
       <a href="<?= BASE ?>admin/logout.php">Uitloggen</a>
     <?php else: ?>
       <a href="<?= BASE ?>" class="<?= $active === 'stand' ? 'on' : '' ?>">Stand</a>
@@ -36,7 +40,7 @@ function page_header(string $title, bool $admin = false, string $active = ''): v
     </nav>
   </div>
 </header>
-<main class="wrap">
+<main class="wrap anim">
 <?php foreach (flash() as [$type, $msg]): ?>
   <div class="flash flash-<?= h($type) ?>"><?= h($msg) ?></div>
 <?php endforeach;
@@ -50,7 +54,7 @@ function page_footer(string $extraJs = ''): void
   <span><?= h(setting('club_name')) ?></span>
   <?php if (!is_admin()): ?><a href="<?= BASE ?>admin/">Beheer</a><?php endif; ?>
 </footer>
-<script src="<?= BASE ?>assets/app.js?v=1"></script>
+<script src="<?= BASE ?>assets/app.js?v=2"></script>
 <?= $extraJs ?>
 </body>
 </html>
